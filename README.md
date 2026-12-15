@@ -7,12 +7,13 @@ It's a small ASI mod that changes one byte of the game's code in memory each tim
 ## Install
 
 1. Open the game folder: in Steam, right-click the game → **Manage** → **Browse local files**. It's the folder containing `WDC.exe`.
-2. Download [dinput8-x64.zip](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download/x64-latest/dinput8-x64.zip) from [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader) by ThirteenAG. Take the **x64** version, because the game is 64-bit.
-3. Copy these three files next to `WDC.exe`:
-   - `dinput8.dll` (from the zip)
+2. Download the `TWDUltrawideFix` zip from the [latest release](https://github.com/liamerens1/twd-ultrawide-fix/releases/latest).
+3. Download [dinput8-x64.zip](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download/x64-latest/dinput8-x64.zip) from [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader) by ThirteenAG. Take the **x64** version, because the game is 64-bit.
+4. Extract both zips and copy these three files next to `WDC.exe`:
+   - `dinput8.dll`
    - `TWDUltrawideFix.asi`
    - `TWDUltrawideFix.ini`
-4. Start the game from Steam.
+5. Start the game from Steam.
 
 ## Uninstall
 
