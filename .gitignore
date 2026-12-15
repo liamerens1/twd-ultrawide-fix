@@ -1,0 +1,14 @@
+# Build output
+build/
+out/
+.vs/
+
+# Never commit game files or other people's binaries
+backup/
+*.exe
+*.dll
+
+# Our own compiled mod and its runtime log (publish the .asi as a release instead)
+*.asi
+*.log
+*.pdb

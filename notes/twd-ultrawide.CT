@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="45">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>1</ID>
+      <Description>"#1 aspect const (F5 toggles)"</Description>
+      <VariableType>Float</VariableType>
+      <Address>WDC.exe+C1C840</Address>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>2</ID>
+      <Description>"#2 aspect const (F6 toggles)"</Description>
+      <VariableType>Float</VariableType>
+      <Address>WDC.exe+D3C560</Address>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>3</ID>
+      <Description>"#3 aspect const (F7 toggles)"</Description>
+      <VariableType>Float</VariableType>
+      <Address>WDC.exe+F33810</Address>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>4</ID>
+      <Description>"#4 aspect const (F8 toggles)"</Description>
+      <VariableType>Float</VariableType>
+      <Address>WDC.exe+FDEEF0</Address>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>5</ID>
+      <Description>"Aspect lock flag (1 = pillarbox, 0 = off) (F11 toggles)"</Description>
+      <VariableType>Byte</VariableType>
+      <Address>WDC.exe+FD6DA6</Address>
+    </CheatEntry>
+  </CheatEntries>
+  <LuaScript>-- TWD ultrawide test hotkeys
+-- F5..F8 : toggle constant #1..#4 between 16:9 and ultrawide
+-- F9     : all four ultrawide
+-- F10    : all four back to 16:9
+-- F11    : toggle aspect lock (WDC.exe+FD6DA6: 0 = ultrawide, 1 = 16:9 bars) - the real fix
+-- After pressing, toggle resolution / Full Screen in the game menu so it rebuilds the viewport.
+
+local offsets = {0xC1C840, 0xD3C560, 0xF33810, 0xFDEEF0}
+local WIDE = 2560 / 1080   -- change to 3440 / 1440 if you switch resolution
+local STD  = 16 / 9
+
+local function addr(i)
+  return getAddress('WDC.exe') + offsets[i]
+end
+
+local function say(msg)
+  print(msg)
+  if not pcall(speak, msg) then beep() end
+end
+
+local function isWide(i)
+  return readFloat(addr(i)) &gt; 2.0
+end
+
+local function setOne(i, wide)
+  -- #1 and #2 live in read-only memory (.rdata): unlock the page before writing
+  fullAccess(addr(i), 4)
+  writeFloat(addr(i), wide and WIDE or STD)
+end
+
+local function status()
+  local s = ''
+  for i = 1, 4 do s = s .. (isWide(i) and 'W' or 'S') end
+  return s
+end
+
+for i = 1, 4 do
+  createHotkey(function()
+    setOne(i, not isWide(i))
+    say(i .. (isWide(i) and ' wide' or ' standard'))
+    print('state: ' .. status())
+  end, VK_F4 + i)
+end
+
+createHotkey(function()
+  for i = 1, 4 do setOne(i, true) end
+  say('all wide')
+end, VK_F9)
+
+createHotkey(function()
+  for i = 1, 4 do setOne(i, false) end
+  say('all standard')
+end, VK_F10)
+
+local FLAG = 0xFD6DA6
+
+-- F11: toggle aspect lock. Debounced so key-repeat can't flip it twice.
+local lastF11 = 0
+createHotkey(function()
+  local now = getTickCount()
+  if now - lastF11 &lt; 600 then return end
+  lastF11 = now
+  local a = getAddress('WDC.exe') + FLAG
+  local v = readBytes(a, 1)
+  local newv = (v == 0) and 1 or 0
+  writeBytes(a, newv)
+  say(newv == 0 and 'ultrawide on' or 'ultrawide off')
+  print('flag = ' .. readBytes(a, 1))
+end, VK_F11)
+
+print('TWD ultrawide hotkeys loaded. F11 toggles ultrawide.')
+print('TWD ultrawide hotkeys loaded. F5-F8 toggle, F9 all wide, F10 all standard.')
+</LuaScript>
+</CheatTable>
